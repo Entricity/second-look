@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "tsx dev-server.ts",
     "smoke": "tsx test/smoke.ts",
+    "test": "tsx test/flow.ts && tsx test/assetlinks.ts",
+    "test:assetlinks": "tsx test/assetlinks.ts",
     "test:flow": "tsx test/flow.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -17,9 +17,15 @@ export function query(req: Req): Record<string, string> {
   return out
 }
 
-export function send(res: Res, status: number, body: unknown, cacheSeconds = 0) {
+export function send(
+  res: Res,
+  status: number,
+  body: unknown,
+  cacheSeconds = 0,
+  contentType = 'application/json; charset=utf-8',
+) {
   res.statusCode = status
-  res.setHeader('content-type', 'application/json; charset=utf-8')
+  res.setHeader('content-type', contentType)
   res.setHeader('access-control-allow-origin', '*')
   res.setHeader(
     'cache-control',
