@@ -2,12 +2,22 @@
 // If the proxy can't be reached, the core checks fall back to CoinGecko's keyless public API,
 // so the app never ships a key and still works offline from the server.
 
-import { CgError, createCgClient, fetchSnapshots, fetchTokenReport, fetchTrending, type TrendingItem } from '@/shared/coingecko'
+import {
+  CgError,
+  createCgClient,
+  fetchSnapshots,
+  fetchTokenReport,
+  fetchTrending,
+  type TrendingItem,
+} from '@/shared/coingecko'
 import type { TokenReport, TokenSnapshot, WalletReport } from '@/shared/types'
+import { fetchWalletReportPublic, httpRpc } from '@/shared/wallet-public'
 
 export const PROXY_URL = (process.env.EXPO_PUBLIC_PROXY_URL ?? '').replace(/\/$/, '')
 
 const publicClient = createCgClient({ mode: 'public', timeoutMs: 10_000 })
+// Wallet holdings live on mainnet whatever cluster the app targets.
+const publicRpc = httpRpc('https://api.mainnet-beta.solana.com')
 
 export class ApiError extends Error {
   readonly status: number
@@ -21,7 +31,10 @@ async function getJson<T>(path: string, timeoutMs = 12_000): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(`${PROXY_URL}${path}`, { headers: { accept: 'application/json' }, signal: controller.signal })
+    const res = await fetch(`${PROXY_URL}${path}`, {
+      headers: { accept: 'application/json' },
+      signal: controller.signal,
+    })
     const body = await res.json().catch(() => ({}))
     if (!res.ok) throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`)
     return body as T
@@ -39,7 +52,8 @@ function friendly(error: unknown): Error {
   if (error instanceof ApiError) return error
   if (error instanceof CgError) {
     if (error.status === 404) return new ApiError(404, 'CoinGecko has no data for that address on Solana.')
-    if (error.status === 429) return new ApiError(429, 'CoinGecko is rate-limiting free requests. Try again in a minute.')
+    if (error.status === 429)
+      return new ApiError(429, 'CoinGecko is rate-limiting free requests. Try again in a minute.')
     return new ApiError(error.status || 503, 'Could not reach CoinGecko. Check your connection and try again.')
   }
   return error instanceof Error ? error : new Error(String(error))
@@ -99,11 +113,18 @@ export async function getSnapshots(addresses: string[]): Promise<TokenSnapshot[]
   }
 }
 
-/** Wallet checkups use Analyst-plan endpoints, so they only work through the proxy. */
+/** Wallet checkups use the Analyst wallet endpoints through the proxy; without it, balances from a public RPC plus keyless prices. */
 export async function getWalletReport(owner: string): Promise<WalletReport> {
-  if (!PROXY_URL) throw new ApiError(503, 'Wallet checkups need the Second Look server, which this build is not set up with.')
+  if (PROXY_URL) {
+    try {
+      return await getJson<WalletReport>(`/api/wallet?address=${owner}`, 15_000)
+    } catch (error) {
+      if (isFinal(error)) throw error
+      // fall through to the keyless checkup
+    }
+  }
   try {
-    return await getJson<WalletReport>(`/api/wallet?address=${owner}`, 15_000)
+    return await fetchWalletReportPublic(publicClient, publicRpc, owner)
   } catch (error) {
     throw friendly(error)
   }
