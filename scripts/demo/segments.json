@@ -46,16 +46,17 @@
     "speed": 1.15
   },
   {
-    "clip": "03-report.mp4",
+    "clip": "03-report-v2.mp4",
     "step": "3 · Read the check",
-    "title": "Fifty-seven minutes old",
-    "body": "Brand new, thin liquidity, a vertical pump. Every fact comes from CoinGecko's onchain API: authorities, holders, pool age, liquidity and who is buying or selling.",
+    "title": "Forty-nine minutes old",
+    "body": "Brand new, thin liquidity, up more than tenfold in an hour. Every fact comes from CoinGecko's onchain API: pool age, liquidity, holders, top-10 share and who is buying or selling.",
     "cuts": [
       [
         1.0,
-        10.0
+        13.2
       ]
-    ]
+    ],
+    "speed": 1.2
   },
   {
     "clip": "04-compare.mp4",
@@ -133,18 +134,18 @@
     "hold": 2.5
   },
   {
-    "clip": "07-buy.mp4",
+    "clip": "07-buy-v2.mp4",
     "step": "7 · Buy, carefully",
-    "title": "18 minutes later: down 84%",
-    "body": "The verdict follows you to the buy screen. With $3.2K of liquidity left and a crash under way it now says high risk, and buying needs an extra tick. Swaps route through Jupiter and your wallet approves each one. (This test wallet holds no SOL, so nothing is bought.)",
+    "title": "An older launch: down 95%",
+    "body": "The verdict follows you to the buy screen. With $891 of liquidity left and ten wallets holding 96% of the supply it says high risk, and buying needs an extra tick. Swaps route through Jupiter and your wallet approves each one. (This test wallet holds no SOL, so nothing is bought.)",
     "cuts": [
       [
-        3.0,
-        8.0
+        1.8,
+        8.5
       ],
       [
-        10.6,
-        17.5
+        9.5,
+        15.5
       ]
     ]
   },
