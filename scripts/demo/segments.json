@@ -1,0 +1,156 @@
+[
+  {
+    "title": "Check any Solana token\nbefore you buy",
+    "body": "A native Android app for Solana Mobile and the Seeker. Scan, share or paste a token and get a plain-English safety check from CoinGecko's onchain data.",
+    "duration": 4
+  },
+  {
+    "clip": "01-home.mp4",
+    "step": "1 · Open",
+    "title": "Check before you buy",
+    "body": "Paste an address, scan a QR code or share a link. Trending tokens on the home screen already carry a quick read from CoinGecko onchain data.",
+    "cuts": [
+      [
+        0.6,
+        8.2
+      ],
+      [
+        12.4,
+        15.4
+      ]
+    ]
+  },
+  {
+    "clip": "02-share.mp4",
+    "step": "2 · Share from any app",
+    "title": "A friend texts you a link",
+    "body": "Share it to Second Look from any app. It finds the token in DexScreener, pump.fun, Birdeye, Solscan or Jupiter links, or in any text you select.",
+    "cuts": [
+      [
+        2.6,
+        9.6
+      ],
+      [
+        11.6,
+        14.8
+      ],
+      [
+        16.3,
+        25.5
+      ],
+      [
+        27.2,
+        29.7
+      ]
+    ],
+    "speed": 1.15
+  },
+  {
+    "clip": "03-report.mp4",
+    "step": "3 · Read the check",
+    "title": "Fifty-seven minutes old",
+    "body": "Brand new, thin liquidity, a vertical pump. Every fact comes from CoinGecko's onchain API: authorities, holders, pool age, liquidity and who is buying or selling.",
+    "cuts": [
+      [
+        1.0,
+        10.0
+      ]
+    ]
+  },
+  {
+    "clip": "04-compare.mp4",
+    "step": "4 · Compare",
+    "title": "Established tokens look different",
+    "body": "No freeze authority, a fixed supply, deep liquidity, and the one thing still worth knowing.",
+    "cuts": [
+      [
+        1.0,
+        7.8
+      ],
+      [
+        11.5,
+        15.6
+      ]
+    ]
+  },
+  {
+    "clip": "05-watch.mp4",
+    "step": "5 · Watch it",
+    "title": "Watch it, even with the app closed",
+    "body": "Set a price target or keep the defaults. Watched tokens are re-checked about every 15 minutes in the background; here a check runs on demand. Liquidity pulled, a fast drop, a turn to high risk or your target: you get a notification.",
+    "cuts": [
+      [
+        0.8,
+        9.5
+      ],
+      [
+        11.0,
+        12.5
+      ],
+      [
+        16.0,
+        17.5
+      ],
+      [
+        23.5,
+        36.0
+      ],
+      [
+        38.5,
+        40.6
+      ]
+    ],
+    "speed": 1.25
+  },
+  {
+    "clip": "06-wallet.mp4",
+    "step": "6 · Connect",
+    "title": "Your wallet signs, not the app",
+    "body": "Mobile Wallet Adapter: connect, then Sign in with Solana. Your wallet app approves each request (here, Solana Mobile's test wallet). On a Seeker you also get your .skr domain and Genesis Token badge.",
+    "cuts": [
+      [
+        4.4,
+        12.4
+      ],
+      [
+        15.4,
+        17.0
+      ],
+      [
+        19.8,
+        22.4
+      ],
+      [
+        25.2,
+        28.0
+      ],
+      [
+        35.0,
+        38.2
+      ]
+    ],
+    "speed": 1.1,
+    "hold": 2.5
+  },
+  {
+    "clip": "07-buy.mp4",
+    "step": "7 · Buy, carefully",
+    "title": "18 minutes later: down 84%",
+    "body": "The verdict follows you to the buy screen. With $3.2K of liquidity left and a crash under way it now says high risk, and buying needs an extra tick. Swaps route through Jupiter and your wallet approves each one. (This test wallet holds no SOL, so nothing is bought.)",
+    "cuts": [
+      [
+        3.0,
+        8.0
+      ],
+      [
+        10.6,
+        17.5
+      ]
+    ]
+  },
+  {
+    "title": "Before you buy,\ntake a second look",
+    "body": "Share sheet · text selection · QR scan · background alerts · Mobile Wallet Adapter · Jupiter. Onchain data from CoinGecko. Open source under Apache-2.0.",
+    "duration": 5
+  }
+]
