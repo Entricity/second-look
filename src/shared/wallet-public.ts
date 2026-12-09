@@ -23,7 +23,9 @@ export function httpRpc(url: string, timeoutMs = 10_000, fetchImpl: typeof fetch
         method: 'POST',
         signal: controller.signal,
       })
-      if (!res.ok) throw new Error(`Solana RPC error (${res.status})`)
+      if (res.status === 429) throw new Error('The public Solana network endpoint is busy. Try again in a minute.')
+      if (!res.ok)
+        throw new Error(`Could not read this wallet from the Solana network (error ${res.status}). Try again.`)
       const body = (await res.json()) as any
       if (body?.error) throw new Error(body.error.message ?? 'Solana RPC error')
       return body.result
