@@ -34,7 +34,7 @@ const routes: Record<string, (req: any, res: any) => unknown> = {
 // Without it, local testing burns through the public API's limit of about 30 calls a minute.
 const cache = new Map<string, { body: string; expires: number; headers: Record<string, string> }>()
 
-const port = Number(process.env.PORT ?? 8787)
+const port = Number(process.env.PORT?.trim() || 8787)
 createServer(async (req, res) => {
   const url = req.url ?? '/'
   const path = url.split('?')[0]

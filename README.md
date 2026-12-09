@@ -44,7 +44,7 @@ are expected to keep. If some data can't be fetched, the verdict says so and nev
 
 It's information, not financial advice, and a good score isn't a promise.
 
-## How it uses CoinGecko
+## How CoinGecko API is used
 
 CoinGecko is the whole data layer. The app talks to a small proxy ([`proxy/`](proxy)), so the API key never ships in the APK.
 
@@ -64,7 +64,7 @@ The proxy caches at the edge for 20–60 seconds, so many phones checking the sa
 proxy can't be reached, the app falls back to CoinGecko's keyless public onchain API directly: it keeps working, without
 the Analyst-only extras. CoinGecko attribution, linked to CoinGecko, sits under the data on every screen that shows it.
 
-## How it uses Solana
+## How Solana Mobile is used
 
 - **Mobile Wallet Adapter** via `@wallet-ui/react-native-kit`: connect, disconnect, Sign in with Solana, sign a message.
 - **Buy**: a quote from Jupiter's API, the swap transaction built for your address, then `signAndSendTransaction` in
@@ -78,6 +78,9 @@ the Analyst-only extras. CoinGecko attribution, linked to CoinGecko, sits under 
 1. Download the APK from the latest [release](../../releases) and install it (allow installs from your browser).
 2. To try the wallet features on an emulator, install Solana Mobile's Fake Wallet:
    `npx solana-mobile@latest device install fakewallet`.
+3. Connect: **Wallet** tab → **Connect Wallet** → approve in the wallet app.
+4. Sign: **Settings** → **Wallet tools** → **Sign In** (Sign in with Solana) or **Sign Message**, then approve in the
+   wallet. Buying (Check a token → **Buy**) asks the wallet to sign a Jupiter swap; it needs SOL on mainnet.
 
 ## Build from source
 
@@ -90,6 +93,8 @@ npx expo run:android          # debug build on a device or emulator
 ```
 
 The app reads `EXPO_PUBLIC_PROXY_URL` at build time. Without it, the app uses the keyless public API directly.
+Copy [`.env.example`](.env.example) to `.env.local` and [`proxy/.env.example`](proxy/.env.example) to
+`proxy/.env.local` to set them; both `.env.local` files are git-ignored, and no keys are in this repository.
 
 Run the proxy locally (keyless unless you add a key):
 
@@ -116,6 +121,20 @@ The proxy also serves `/.well-known/assetlinks.json` and `/icon.png`. With an ht
 Mobile Wallet Adapter identity, so wallets show the Second Look icon and can verify that requests really come from
 this app. If you sign the APK with your own key, set `APP_CERT_SHA256` to your certificate's SHA-256 fingerprint.
 
+## Ready for the Solana dApp Store
+
+- The release is an APK (not an app bundle), signed with its own release key rather than the debug key, as package
+  `app.secondlook.mobile`, version `1.0.0` (versionCode `1`, set in `app.json`).
+- The release build itself was tested end to end on an emulator. R8 is turned off
+  ([`plugins/with-release-no-minify.js`](plugins/with-release-no-minify.js)) because it stripped the WorkManager class
+  that runs the background checks.
+- Privacy policy: the [Privacy](#privacy) section below.
+- What publishing still takes: a publisher registers at [publish.solanamobile.com](https://publish.solanamobile.com),
+  which mints the App NFT (the portal quotes about 0.2 SOL in fees), then runs
+  `npx @solana-mobile/dapp-store-cli@latest --apk-file <apk> --keypair <publisher keypair> --whats-new "Initial release"`.
+  A store build can target `arm64-v8a` only (`-PreactNativeArchitectures=arm64-v8a`), about half the size of the
+  hackathon APK, which also carries `x86_64` for emulators.
+
 ## Project layout
 
 ```
@@ -126,14 +145,29 @@ src/features/buy/     Jupiter quote and swap, signed in the wallet
 src/app/              screens and navigation (Expo Router)
 modules/share-intake/ native Android module for the share sheet and text selection
 proxy/                Vercel functions that hold the CoinGecko key
-plugins/              Expo config plugins (Windows path fix, release signing)
-scripts/              sync-shared.mjs copies src/shared into the proxy; make-icons.ps1 draws the icons
+plugins/              Expo config plugins (Windows path fix, release signing, R8 off)
+scripts/              sync-shared.mjs copies src/shared into the proxy; make-icons.ps1 draws the icons;
+                      demo/ builds the demo video from screen recordings and captions
+docs/screenshots/     the screenshots above
 ```
 
 ## Privacy
 
-No accounts and no analytics. Your watchlist and recent checks stay on the phone. The proxy sees the token addresses you
-check and, if you use the wallet checkup, your public wallet address.
+Second Look has no accounts, analytics, ads or tracking, and it never sees your keys: your wallet app signs everything.
+Your watchlist, alert rules and recent checks are stored only on your phone, and alerts are local notifications.
+
+What leaves the phone, and only to do what you asked:
+
+- The token addresses you check go to the Second Look proxy, which asks CoinGecko (builds without a proxy ask
+  CoinGecko's public API directly). The background watchlist checks send the same addresses.
+- If you run a wallet checkup, your public wallet address goes to the proxy and CoinGecko.
+- When you connect a wallet, your public address goes to a Solana RPC node for your balance, activity, .skr domain and
+  Seeker Genesis Token lookups.
+- When you open Buy, Jupiter gets the token and the amount to quote a swap. When you confirm, it also gets your public
+  address to build the transaction, and the transaction your wallet signs is sent to the Solana network.
+
+None of it is sold or shared with anyone else. The proxy keeps no logs of its own beyond what its host (Vercel)
+records for any web request.
 
 ## License
 
