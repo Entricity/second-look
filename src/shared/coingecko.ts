@@ -142,8 +142,22 @@ function flowFromPools(pools: PoolSummary[]): FlowSummary | null {
   }
 }
 
-function flowFromTrades(trades: any[] | undefined, token: string, now: number): FlowSummary | null {
+/** The trades endpoint returns at most this many of the latest trades from the past 24 hours. */
+const TRADES_PER_PAGE = 300
+
+/**
+ * Buy and sell totals by dollar value from individual trades (Analyst plan). A busy token fills the page within
+ * minutes, so a window only uses the trades if they reach back across all of it; otherwise that window takes the
+ * pools' complete buy and sell counts (`counts`) instead of showing a partial total as if it were the whole window.
+ */
+function flowFromTrades(
+  trades: any[] | undefined,
+  token: string,
+  now: number,
+  counts: FlowSummary | null,
+): FlowSummary | null {
   if (!trades?.length) return null
+  let oldestHours = 0
   const flow: FlowSummary = {
     buyUsd1h: 0,
     buyUsd24h: 0,
@@ -157,9 +171,10 @@ function flowFromTrades(trades: any[] | undefined, token: string, now: number): 
   }
   for (const t of trades) {
     const a = t?.attributes ?? {}
-    if (a.is_anomalous) continue
     const age = hoursSince(a.block_timestamp, now)
-    if (age === null || age > 24) continue
+    // How far back the page reaches counts every trade on it, including ones left out of the totals.
+    if (age !== null) oldestHours = Math.max(oldestHours, age)
+    if (a.is_anomalous || age === null || age > 24) continue
     const usd = toNum(a.volume_in_usd) ?? 0
     // "kind" is relative to the pool's base token, so work out the direction for our token.
     const isBuy = a.to_token_address === token ? true : a.from_token_address === token ? false : a.kind === 'buy'
@@ -179,7 +194,12 @@ function flowFromTrades(trades: any[] | undefined, token: string, now: number): 
       }
     }
   }
-  return flow
+  // A full page means older trades were left out.
+  const covers = (hours: number) => trades.length < TRADES_PER_PAGE || oldestHours >= hours
+  if (covers(24)) return flow
+  if (!counts) return null
+  if (!covers(1)) return counts
+  return { ...flow, buyUsd24h: null, buys24h: counts.buys24h, sellUsd24h: null, sells24h: counts.sells24h }
 }
 
 function holdersFrom(res: any): HolderRow[] | null {
@@ -260,7 +280,9 @@ export async function fetchTokenReport(
   const [infoR, holdersR, tradesR] = await Promise.allSettled([
     getInfo(),
     premium ? client.get(`${tokenPath(address)}/top_holders`, { holders: 10 }) : Promise.reject(new Error('skip')),
-    premium ? client.get(`${tokenPath(address)}/trades`, { per_page: 300, trading_period: '1d' }) : Promise.reject(new Error('skip')),
+    premium
+      ? client.get(`${tokenPath(address)}/trades`, { per_page: TRADES_PER_PAGE, trading_period: '1d' })
+      : Promise.reject(new Error('skip')),
   ])
   const info = infoR.status === 'fulfilled' ? infoR.value?.data?.attributes ?? {} : {}
   if (infoR.status === 'rejected') missing.push('info')
@@ -289,8 +311,9 @@ export async function fetchTokenReport(
     }
   }
 
-  const tradesFlow = tradesR.status === 'fulfilled' ? flowFromTrades(tradesR.value?.data, address, now) : null
-  const flow = tradesFlow ?? flowFromPools(pools)
+  const poolFlow = flowFromPools(pools)
+  const tradesFlow = tradesR.status === 'fulfilled' ? flowFromTrades(tradesR.value?.data, address, now, poolFlow) : null
+  const flow = tradesFlow ?? poolFlow
   const top = pools[0]
   const ages = pools.map((p) => p.ageHours).filter((h): h is number => h !== null)
   const dist = info.holders?.distribution_percentage ?? {}

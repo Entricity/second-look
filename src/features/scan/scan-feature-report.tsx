@@ -47,13 +47,16 @@ function FlowCard({ flow }: { flow: FlowSummary }) {
     ['Last hour', flow.buys1h, flow.sells1h, flow.buyUsd1h, flow.sellUsd1h],
     ['Last 24 hours', flow.buys24h, flow.sells24h, flow.buyUsd24h, flow.sellUsd24h],
   ]
+  // A row shows dollar values only when individual trades cover its whole window; otherwise it shows trade counts.
+  const usesUsd = rows.map(([, , , buyUsd, sellUsd]) => flow.source === 'trades' && buyUsd !== null && sellUsd !== null)
+  const unit = usesUsd.every(Boolean) ? ' (by trade value)' : usesUsd.some(Boolean) ? '' : ' (by trade count)'
   return (
     <View className="gap-3 rounded-3xl bg-neutral-100 p-4 dark:bg-neutral-900">
       <Text className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-        Buyers vs sellers {flow.source === 'trades' ? '(by trade value)' : '(by trade count)'}
+        Buyers vs sellers{unit}
       </Text>
-      {rows.map(([label, buys, sells, buyUsd, sellUsd]) => {
-        const useUsd = flow.source === 'trades' && buyUsd !== null && sellUsd !== null
+      {rows.map(([label, buys, sells, buyUsd, sellUsd], i) => {
+        const useUsd = usesUsd[i]
         const b = useUsd ? (buyUsd as number) : buys
         const s = useUsd ? (sellUsd as number) : sells
         const total = b + s
@@ -61,7 +64,10 @@ function FlowCard({ flow }: { flow: FlowSummary }) {
         return (
           <View className="gap-1" key={label}>
             <View className="flex-row justify-between">
-              <Text className="text-sm text-neutral-600 dark:text-neutral-300">{label}</Text>
+              <Text className="text-sm text-neutral-600 dark:text-neutral-300">
+                {label}
+                {unit ? '' : useUsd ? ' · by value' : ' · by count'}
+              </Text>
               <Text className="text-sm text-neutral-600 dark:text-neutral-300">
                 <Text style={{ color: '#16A34A', fontWeight: '700' }}>{useUsd ? formatUsd(b) : `${buys} buys`}</Text>
                 {'  ·  '}

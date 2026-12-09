@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "tsx dev-server.ts",
     "smoke": "tsx test/smoke.ts",
+    "test:flow": "tsx test/flow.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
