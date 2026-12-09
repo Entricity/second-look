@@ -7,7 +7,7 @@ select an address in any text, or paste one. In a couple of seconds you get a ve
 **High risk**), a 0–100 score, and the few facts that matter, in plain words. It runs on CoinGecko's onchain data.
 Then you can watch the token with background alerts, or buy it through Jupiter with your own wallet approving every step.
 
-Built for the Long Tail hackathon (Superteam × CoinGecko), Seeker Mobile track. The 2-minute demo video and the APK are on the [latest release](../../releases/latest).
+Built for the Long Tail hackathon (Superteam × CoinGecko), Seeker Mobile track. Watch the 2-minute demo on [YouTube](https://youtu.be/26T_CF1WHsU); the video and the APK are also on the [latest release](../../releases/latest).
 
 <p>
   <img src="docs/screenshots/check.png" width="24%" alt="Home screen with trending tokens and their quick reads" />
