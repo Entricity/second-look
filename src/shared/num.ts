@@ -51,6 +51,12 @@ export function formatPct(value: number | null | undefined, digits = 1): string 
   return `${v > 0 ? '+' : ''}${fixed}%`
 }
 
+/** A percentage without its sign, for text that already says up or down: "Down 97.9%", not "Down -97.9%". */
+export function formatPctMagnitude(value: number | null | undefined, digits = 1): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return formatPct(Math.abs(value), digits).replace(/^\+/, '')
+}
+
 export function formatCount(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'
   if (value >= 1e6) return `${(value / 1e6).toFixed(value >= 1e7 ? 0 : 1)}M`

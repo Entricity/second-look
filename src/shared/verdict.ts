@@ -1,7 +1,7 @@
 // The safety read: turns CoinGecko onchain data into flags, a score and a plain-English headline.
 // Pure functions only, so the app and the proxy give the same answer.
 
-import { formatAge, formatPct, formatUsd } from './num'
+import { formatAge, formatPct, formatPctMagnitude, formatUsd } from './num'
 import type { Flag, FlowSummary, Level, TokenReport, Verdict } from './types'
 
 export type VerdictInput = Omit<TokenReport, 'verdict' | 'dataSource' | 'fetchedAt' | 'missing'> & {
@@ -316,7 +316,7 @@ export function computeVerdict(input: VerdictInput): Verdict {
   const ch24 = input.priceChange24h
   if (ch1 !== null && ch1 <= -40) {
     add({
-      detail: `Down ${formatPct(ch1)} in the last hour.`,
+      detail: `Down ${formatPctMagnitude(ch1)} in the last hour.`,
       id: 'crash-1h',
       severity: 'danger',
       short: `it is down ${Math.abs(ch1).toFixed(0)}% in the last hour`,
@@ -325,7 +325,7 @@ export function computeVerdict(input: VerdictInput): Verdict {
     })
   } else if (ch1 !== null && ch1 <= -20) {
     add({
-      detail: `Down ${formatPct(ch1)} in the last hour.`,
+      detail: `Down ${formatPctMagnitude(ch1)} in the last hour.`,
       id: 'drop-1h',
       severity: 'caution',
       short: `it dropped ${Math.abs(ch1).toFixed(0)}% in the last hour`,
@@ -334,7 +334,7 @@ export function computeVerdict(input: VerdictInput): Verdict {
     })
   } else if (ch24 !== null && ch24 <= -60) {
     add({
-      detail: `Down ${formatPct(ch24)} in the last 24 hours.`,
+      detail: `Down ${formatPctMagnitude(ch24)} in the last 24 hours.`,
       id: 'crash-24h',
       severity: 'danger',
       short: `it is down ${Math.abs(ch24).toFixed(0)}% today`,
@@ -344,7 +344,7 @@ export function computeVerdict(input: VerdictInput): Verdict {
   }
   if (ch1 !== null && ch1 >= 100) {
     add({
-      detail: `Up ${formatPct(ch1)} in the last hour. Late buyers in vertical pumps often end up holding the bag.`,
+      detail: `Up ${formatPctMagnitude(ch1)} in the last hour. Late buyers in vertical pumps often end up holding the bag.`,
       id: 'pump-1h',
       severity: 'caution',
       short: `it pumped ${ch1.toFixed(0)}% in an hour`,
