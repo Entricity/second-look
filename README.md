@@ -62,7 +62,7 @@ CoinGecko is the whole data layer. The app talks to a small proxy ([`proxy/`](pr
 
 The proxy caches at the edge for 20–60 seconds, so many phones checking the same hot token cost one API call. If the
 proxy can't be reached, the app falls back to CoinGecko's keyless public onchain API directly: it keeps working, without
-the Analyst-only extras. CoinGecko attribution, linked to CoinGecko, sits under the data on every screen that shows it.
+the Analyst-only extras (a wallet checkup then reads balances from a public Solana RPC node). CoinGecko attribution, linked to CoinGecko, sits under the data on every screen that shows it.
 
 ## How Solana Mobile is used
 
@@ -124,7 +124,7 @@ this app. If you sign the APK with your own key, set `APP_CERT_SHA256` to your c
 ## Ready for the Solana dApp Store
 
 - The release is an APK (not an app bundle), signed with its own release key rather than the debug key, as package
-  `app.secondlook.mobile`, version `1.0.0` (versionCode `1`, set in `app.json`).
+  `app.secondlook.mobile`, version `1.0.1` (versionCode `2`, set in `app.json`).
 - The release build itself was tested end to end on an emulator. R8 is turned off
   ([`plugins/with-release-no-minify.js`](plugins/with-release-no-minify.js)) because it stripped the WorkManager class
   that runs the background checks.
@@ -160,7 +160,9 @@ What leaves the phone, and only to do what you asked:
 
 - The token addresses you check go to the Second Look proxy, which asks CoinGecko (builds without a proxy ask
   CoinGecko's public API directly). The background watchlist checks send the same addresses.
-- If you run a wallet checkup, your public wallet address goes to the proxy and CoinGecko.
+- If you run a wallet checkup, your public wallet address goes to the proxy and CoinGecko. If the proxy can't be
+  reached, the app reads your balances from a public Solana RPC node instead and asks CoinGecko's public API for
+  the tokens' prices.
 - When you connect a wallet, your public address goes to a Solana RPC node for your balance, activity, .skr domain and
   Seeker Genesis Token lookups.
 - When you open Buy, Jupiter gets the token and the amount to quote a swap. When you confirm, it also gets your public
